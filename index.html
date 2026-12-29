@@ -147,7 +147,7 @@ document.addEventListener("click",async e=>{
   busy=true;
   const {data,error}=await db.rpc("book",{p_svc:pick.svc,p_day:pick.day,p_time:pick.time,p_name:name,p_phone:phone});
   busy=false;
-  window.open("https://wa.me/YOUR_PHONE?text=" + encodeURIComponent("حجز جديد: " + name), "_blank");
+  window.open("https://wa.me/+963935587648?text=" + encodeURIComponent("حجز جديد: " + name), "_blank");
   if(error){
    if(error.message.includes("taken")){pick.time=null;render();return toast("هالوقت انحجز، اختر غيره")}
    return toast(error.message.includes("limit")?"عندك 3 حجوزات مفتوحة على هالرقم":"ما زبط الحجز، جرّب مرة تانية");
