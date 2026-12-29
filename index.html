@@ -147,13 +147,7 @@ document.addEventListener("click",async e=>{
   busy=true;
   const {data,error}=await db.rpc("book",{p_svc:pick.svc,p_day:pick.day,p_time:pick.time,p_name:name,p_phone:phone});
   busy=false;
-  fetch("https://formspree.io/f/xdezbbpw", { method: "POST", body: JSON.stringify({ name, service: svc, date: day, time: time }) });
-
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ name: name, service: pick.svc, date: pick.day, time: pick.time })
-});
-
+  if(error){
    if(error.message.includes("taken")){pick.time=null;render();return toast("هالوقت انحجز، اختر غيره")}
    return toast(error.message.includes("limit")?"عندك 3 حجوزات مفتوحة على هالرقم":"ما زبط الحجز، جرّب مرة تانية");
   }
