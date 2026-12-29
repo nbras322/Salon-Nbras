@@ -54,8 +54,7 @@ const SUPABASE_URL="https://oxgghbmakorkjuxpmhcf.supabase.co";
 const SUPABASE_KEY="sb_publishable_lzDt7iKBlB8icwPQvvWKnw_rOBjhpNV";
 
 const SERVICES=[["💇‍♂️","تصفيف الشعر"],["🧔","تهذيب اللحية"],["✂️","حلاقة شعر"]];
-const TIMES = ["11:00 ص", "11:30 ص", "12:00 م", "12:30 م", "01:00 م", "01:30 م", "02:00 م", "02:30 م", "03:00 م", "03:30 م", "06:00 م", "06:30 م", "07:00 م", "07:30 م", "08:00 م", "08:30 م", "09:00 م"];
-
+const TIMES=[];for(let h=11;h<22;h++)TIMES.push(h+":00",h+":30");
 const PAGES=[["home","الرئيسية"],["book","حجز"],["mine","مواعيدي"],["admin","الحلاق"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -159,10 +158,5 @@ document.addEventListener("click",async e=>{
 setInterval(()=>{if(!document.hidden&&(page==="mine"||page==="admin"&&!$("login")))render()},20000);
 render();
 </script>
- <script>
-// Snow Effect
-const
-const snowContainer = document.createElement('div');
- <script>snowContainer.style.cssText = 'position:fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events:—
 </body>
 </html>
