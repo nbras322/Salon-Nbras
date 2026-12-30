@@ -164,6 +164,22 @@ render();
 </script>
  <style>.xmas-bar{position:fixed;top:0;left:0;right:0;height:10px;z-index:9999;pointer-events:none;background:repeating-linear-gradient(90deg,#e11d48 0 14px,#facc15 14px 28px,#16a34a 28px 42px,#38bdf8 42px 56px);opacity:.95}.snow{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}.snow i{position:absolute;top:-10px;color:#0284c7;font-style:normal;font-weight:700;font-size:16px;text-shadow:0 0 2px #fff,0 1px 3px rgba(15,23,42,.35);animation:fall linear infinite}@keyframes fall{to{transform:translateY(105vh)}}.snow i:nth-child(1){left:8%;animation-duration:7s}.snow i:nth-child(2){left:22%;animation-duration:10s;animation-delay:1s;font-size:13px}.snow i:nth-child(3){left:38%;animation-duration:8s;animation-delay:2s}.snow i:nth-child(4){left:54%;animation-duration:11s;animation-delay:.5s;font-size:19px}.snow i:nth-child(5){left:70%;animation-duration:9s;animation-delay:1.5s}.snow i:nth-child(6){left:86%;animation-duration:7.5s;animation-delay:3s;font-size:14px}.snow i:nth-child(7){left:95%;animation-duration:10.5s;animation-delay:2.5s}@media (prefers-reduced-motion:reduce){.xmas-bar,.snow{display:none}}</style><div class="xmas-bar" aria-hidden="true"></div><div class="snow" aria-hidden="true"><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i><i>❄</i></div>
 <script>(()=>{const M=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'],d=new Date(),en=d.getDate()+' '+M[d.getMonth()],ar=en.replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);function f(){document.querySelectorAll('div,li,article').forEach(el=>{if(el.children.length<5&&/الساعة\s*\d/.test(el.textContent)&&el.textContent.includes('واتساب')&&!el.textContent.includes(en)&&!el.textContent.includes(ar)&&el.offsetHeight<260)el.style.display='none'})}f();setInterval(f,1500)})()</script>
-
+<script>
+(() => {
+  const view = document.getElementById("view");
+  const chosen = () => pick.svc ? pick.svc.split(" + ") : [];
+  const mark = () => view.querySelectorAll("[data-svc]").forEach(b => b.classList.toggle("sel", chosen().includes(b.dataset.svc)));
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-svc]");
+    if (!b) return;
+    e.stopPropagation();
+    const s = b.dataset.svc, old = chosen();
+    const next = old.includes(s) ? old.filter(x => x !== s) : [...old, s];
+    pick.svc = next.join(" + ") || null;
+    if (page === "home") go("book"); else mark();
+  }, true);
+  new MutationObserver(mark).observe(view, { childList: true });
+})();
+</script>
 </body>
 </html>
