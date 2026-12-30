@@ -181,5 +181,28 @@ render();
   new MutationObserver(mark).observe(view, { childList: true });
 })();
 </script>
+ <script>
+(() => {
+  let audio;
+  document.addEventListener("click", () => {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  }, true);
+  const show = toast;
+  toast = m => {
+    show(m);
+    if (!m.includes("وصل حجز")) return;
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    if (!audio) return;
+    [0, 0.35, 0.7].forEach(t => {
+      const o = audio.createOscillator();
+      o.frequency.value = 880;
+      o.connect(audio.destination);
+      o.start(audio.currentTime + t);
+      o.stop(audio.currentTime + t + 0.2);
+    });
+  };
+})();
+ </script>
 </body>
 </html>
