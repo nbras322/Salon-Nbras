@@ -252,4 +252,42 @@ render();
 })();
   </script>
 </body>
+ <script>
+(() => {
+  const view = document.getElementById("view");
+  let notes = {}, loaded = false;
+  const make = card;
+  card = (b, admin) => {
+    const html = make(b, admin);
+    if (!admin || !html) return html;
+    const text = notes[b.phone] ? `<p style="margin:8px 0 0;font-weight:600">📝 ${esc(notes[b.phone])}</p>` : "";
+    return html.replace('<div class="row">', `${text}<div class="row"><button type="button" data-note="${esc(b.phone)}">📝 ملاحظة</button>`);
+  };
+  async function load() {
+    const { data, error } = await db.from("notes").select("*");
+    if (error) return;
+    notes = Object.fromEntries(data.map(x => [x.phone, x.note]));
+    render();
+  }
+  new MutationObserver(() => {
+    if (loaded || !view.querySelector("[data-logout]")) return;
+    loaded = true;
+    load();
+  }).observe(view, { childList: true });
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-note]");
+    if (!btn) return;
+    const phone = btn.dataset.note;
+    const value = prompt("ملاحظة عن الزبون (اتركها فاضية للحذف)", notes[phone] || "");
+    if (value === null) return;
+    const note = value.trim().slice(0, 200);
+    const { error } = note
+      ? await db.from("notes").upsert({ phone, note })
+      : await db.from("notes").delete().eq("phone", phone);
+    if (error) return toast("ما انحفظت، جرّب مرة تانية");
+    toast("انحفظت الملاحظة");
+    load();
+  });
+})();
+ </script>
 </html>
