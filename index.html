@@ -204,5 +204,38 @@ render();
   };
 })();
  </script>
+ <script>
+(() => {
+  const view = document.getElementById("view");
+  const make = card;
+  card = (b, admin) => {
+    const open = b.status === "جديد" || b.status === "مؤكد";
+    if (b.day < today() || (admin && !open)) return "";
+    return make(b, admin).replace('class="item"', `class="item" data-day="${b.day}"`);
+  };
+  const fold = (title, nodes) => {
+    const d = document.createElement("details");
+    d.className = "fold";
+    const s = document.createElement("summary");
+    s.textContent = title;
+    s.style.cssText = "font-weight:800;font-size:17px;padding:14px 0;cursor:pointer";
+    d.append(s, ...nodes);
+    return d;
+  };
+  new MutationObserver(() => {
+    const out = view.querySelector("[data-logout]");
+    if (!out || view.querySelector(".fold")) return;
+    const [h1, h2] = view.querySelectorAll("h2");
+    const later = [...view.querySelectorAll("[data-day]")].filter(c => c.dataset.day > today());
+    h1.textContent = "حجوزات اليوم";
+    const clients = [];
+    for (let n = h2.nextSibling; n && n !== out; n = n.nextSibling) clients.push(n);
+    h2.replaceWith(fold("العملاء", clients));
+    if (later.length) out.before(fold("الأيام الجاية (" + later.length + ")", later));
+    if (later.length && !view.querySelector(":scope > [data-day]"))
+      h1.insertAdjacentHTML("afterend", '<p class="muted">ما في حجوزات لليوم.</p>');
+  }).observe(view, { childList: true });
+})();
+ </script>
 </body>
 </html>
