@@ -238,5 +238,18 @@ render();
   }).observe(view, { childList: true });
 })();
 </script>
+  <script>
+(() => {
+  const make = card;
+  card = (b, admin) => {
+    const html = make(b, admin);
+    if (!admin || !html) return html;
+    const wa = b.phone.replace(/^\+|^00/, "").replace(/^0/, "963");
+    const when = b.day === today() ? "اليوم" : label(b.day);
+    const msg = `مرحبا ${b.name}، تذكير بموعدك بصالون نبراس ${when} الساعة ${b.time}. إذا ما بتقدر تيجي خبرنا.`;
+    return html.replace('<div class="row">', `<div class="row"><a href="https://wa.me/${encodeURIComponent(wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="padding:9px 12px;border-radius:12px;background:#0f7a3d;color:#fff;text-decoration:none;font-weight:600">🔔 ذكّره</a>`);
+  };
+})();
+  </script>
 </body>
 </html>
