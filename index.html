@@ -294,4 +294,33 @@ render();
 document.querySelector("header .pole").outerHTML =
   '<img src="nibras-logo.png" alt="" style="width:64px;height:64px;border-radius:50%">';
  </script>
+ <script>
+(() => {
+  const view = document.getElementById("view");
+  const prices = () => { try { return JSON.parse(localStorage.getItem("prices")) || {}; } catch { return {}; } };
+  const ask = () => {
+    const p = prices();
+    for (const [, name] of SERVICES) {
+      const v = prompt("سعر " + name + "؟", p[name] || "");
+      if (v === null) return;
+      p[name] = Number(v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""));
+    }
+    localStorage.setItem("prices", JSON.stringify(p));
+    render();
+  };
+  new MutationObserver(async () => {
+    if (!view.querySelector("[data-logout]") || view.querySelector("#income")) return;
+    const box = document.createElement("div");
+    box.id = "income";
+    box.className = "item";
+    view.prepend(box);
+    const { data, error } = await db.from("bookings").select("svc,phone").eq("day", today()).eq("status", "تم");
+    if (error) return box.remove();
+    const p = prices(), done = data.filter(b => b.phone !== "0000000000");
+    const total = done.reduce((t, b) => t + b.svc.split(" + ").reduce((s, n) => s + (p[n] || 0), 0), 0);
+    box.innerHTML = `💰 دخل اليوم: <b>${total.toLocaleString("en")}</b> · زباين خلصوا: <b>${done.length}</b><br><button type="button" style="margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid #ccd;background:#fff;font:inherit">✏️ الأسعار</button>`;
+    box.querySelector("button").onclick = ask;
+  }).observe(view, { childList: true });
+})();
+ </script>
 </html>
