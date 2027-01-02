@@ -371,4 +371,25 @@ document.querySelector("header .pole").outerHTML =
   }).observe(view, { childList: true });
 })();
  </script>
+ <script>
+(() => {
+  const re = /\b([01]\d|2[0-3]):([0-5]\d)\b(?! [صم](?![\u0600-\u06FF]))/g;
+  const h12 = s => s.replace(re, (_, h, m) => `${h % 12 || 12}:${m} ${h < 12 ? "ص" : "م"}`);
+  const fix = () => {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      if (n.parentElement.closest("script,style")) continue;
+      const t = h12(n.nodeValue);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+    document.querySelectorAll('a[href*="wa.me"][href*="text="]').forEach(a => {
+      const [url, text] = a.getAttribute("href").split("text=");
+      const old = decodeURIComponent(text), t = h12(old);
+      if (t !== old) a.setAttribute("href", url + "text=" + encodeURIComponent(t));
+    });
+  };
+  new MutationObserver(fix).observe(document.body, { childList: true, subtree: true });
+  fix();
+})();
+ </script>
 </html>
